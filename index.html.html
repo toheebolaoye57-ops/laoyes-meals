@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Laoyes Meals">
+  <meta name="description" content="The Laoyes Family Nigerian Meal Timetable">
+  <title>The Laoyes Meal Timetable</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #007A3D;
+      --green-light: #00A651;
+      --gold: #E8960A;
+      --orange: #E05C0A;
+      --cream: #FFFAF4;
+      --ink: #0A0A0A;
+      --surface: #FFFFFF;
+      --surface2: #F7F3EE;
+      --muted: #7A7060;
+      --border: #EDE5D5;
+      --red-badge: #C0392B;
+      --shadow-sm: 0 2px 12px rgba(0,0,0,0.08);
+      --shadow-md: 0 6px 28px rgba(0,0,0,0.12);
+      --shadow-lg: 0 16px 56px rgba(0,0,0,0.18);
+      --r: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --cream: #0F0D09;
+        --ink: #F0EAE0;
+        --surface: #1A1610;
+        --surface2: #231E16;
+        --muted: #8A806A;
+        --border: #2E2618;
+        --shadow-sm: 0 2px 12px rgba(0,0,0,0.4);
+        --shadow-md: 0 6px 28px rgba(0,0,0,0.5);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--cream); color: var(--ink);
+      height: 100dvh; overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── SHELL ─── */
+    .shell { display: flex; flex-direction: column; height: 100dvh; }
+
+    /* ─── TOP BAR ─── */
+    .topbar {
+      background: var(--ink); color: #fff;
+      padding: 12px 18px 10px;
+      padding-top: calc(12px + var(--safe-top));
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0; z-index: 90;
+    }
+    .logo { line-height: 1.1; }
+    .logo-the { font-style: italic; font-size: 10px; font-weight: 700; color: #888; letter-spacing: 2px; text-transform: uppercase; display: block; }
+    .logo-main { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 900; }
+    .logo-name { color: var(--gold); }
+    .logo-flag { font-size: 15px; margin-left: 5px; }
+    .topbar-right { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.14);
+      color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: .2s; flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(.9); background: rgba(255,255,255,0.22); }
+
+    /* ─── SCROLL AREA ─── */
+    .scroll-area {
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ─── DAY STRIP ─── */
+    .day-strip {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; overflow-x: auto; scrollbar-width: none;
+      position: sticky; top: 0; z-index: 50; flex-shrink: 0;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-pill {
+      flex-shrink: 0; min-width: 62px;
+      padding: 11px 10px 9px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border: none; background: transparent; cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: .2s; position: relative; bottom: -1px;
+    }
+    .day-pill .dp-emoji { font-size: 17px; }
+    .day-pill .dp-label { font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .9px; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .day-pill.active .dp-label { color: var(--orange); }
+    .day-pill.active { border-bottom-color: var(--orange); }
+    .day-pill.today::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--green); position: absolute; bottom: 8px; }
+
+    /* ─── PAGE ─── */
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-pad { padding: 18px 16px 110px; max-width: 520px; margin: 0 auto; }
+
+    /* ─── DAY HERO ─── */
+    .day-hero { margin-bottom: 16px; animation: fadeUp .35s ease; }
+    .day-hero-title { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; margin-bottom: 2px; }
+    .day-hero-sub { color: var(--muted); font-size: 13px; }
+
+    /* ─── CALORIE BAR ─── */
+    .cal-bar {
+      background: var(--ink); border-radius: 16px;
+      padding: 14px 18px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+      animation: fadeUp .35s ease .05s both;
+    }
+    .cal-item { text-align: center; }
+    .cal-num { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--gold); }
+    .cal-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: .7px; color: rgba(255,255,255,.4); margin-top: 1px; font-weight: 600; }
+
+    /* ─── SMOOTHIE BANNER ─── */
+    .smoothie-banner {
+      border-radius: 16px; overflow: hidden; position: relative;
+      height: 110px; margin-bottom: 18px; cursor: pointer;
+      animation: fadeUp .35s ease .07s both;
+    }
+    .smoothie-banner img { width: 100%; height: 100%; object-fit: cover; }
+    .smoothie-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.15) 100%);
+    }
+    .smoothie-text { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #fff; }
+    .smoothie-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: .7; }
+    .smoothie-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .smoothie-kcal { font-size: 11px; opacity: .65; margin-top: 2px; }
+    .smoothie-btn {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,.18); border: 1.5px solid rgba(255,255,255,.35);
+      color: #fff; border-radius: 50px; padding: 6px 14px;
+      font-size: 11px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
+    }
+
+    /* ─── MEAL SECTION HEADER ─── */
+    .meal-section-hdr {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--muted);
+      margin: 18px 0 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .meal-section-hdr::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ─── MEAL CARD ─── */
+    .meal-card {
+      background: var(--surface); border-radius: var(--r);
+      overflow: hidden; box-shadow: var(--shadow-md);
+      margin-bottom: 16px; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      animation: fadeUp .4s ease both;
+      border: 1px solid var(--border);
+    }
+    .meal-card:active { transform: scale(.985); }
+
+    /* Photo area */
+    .card-photo { height: 195px; position: relative; overflow: hidden; background: #1a1a1a; }
+    .card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+    .meal-card:active .card-photo img { transform: scale(1.04); }
+    .photo-grad { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.05) 0%, rgba(0,0,0,.62) 100%); }
+    .photo-fallback { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 62px; }
+
+    /* Badges */
+    .badge {
+      position: absolute; z-index: 2; border-radius: 50px;
+      padding: 3px 10px; font-size: 9px; font-weight: 800;
+      letter-spacing: .5px; text-transform: uppercase;
+    }
+    .badge-type { top: 10px; left: 10px; background: var(--surface); }
+    .badge-cat  { top: 10px; right: 10px; }
+    .b-veg   { background: rgba(0,122,61,.92);  color: #fff; }
+    .b-fruit { background: rgba(232,150,10,.95); color: #fff; }
+    .b-meat  { background: rgba(168,40,0,.92);   color: #fff; }
+    .b-fish  { background: rgba(13,71,161,.92);  color: #fff; }
+    .b-drink { background: rgba(128,0,128,.88);  color: #fff; }
+    .b-mixed { background: rgba(30,30,30,.85);   color: #fff; }
+
+    .photo-title {
+      position: absolute; bottom: 11px; left: 13px; right: 13px; z-index: 2;
+      color: #fff; font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 700; line-height: 1.25;
+      text-shadow: 0 2px 8px rgba(0,0,0,.7);
+    }
+
+    /* Card body */
+    .card-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 9px; }
+    .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .kcal-chip { font-size: 12px; font-weight: 800; color: var(--orange); }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tag { font-size: 10px; padding: 3px 8px; border-radius: 50px; background: var(--surface2); color: var(--muted); font-weight: 600; }
+    .recipe-btn {
+      align-self: flex-start; padding: 8px 18px; border-radius: 50px;
+      font-size: 12px; font-weight: 700;
+      border: 2px solid var(--orange); background: transparent; color: var(--orange);
+      cursor: pointer; transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .recipe-btn:active { background: var(--orange); color: #fff; }
+
+    /* ─── BOTTOM NAV ─── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; padding-bottom: var(--safe-bottom);
+      box-shadow: 0 -4px 24px rgba(0,0,0,.10);
+    }
+    .nav-btn {
+      flex: 1; padding: 9px 4px 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      border: none; background: transparent; cursor: pointer;
+      color: var(--muted); transition: color .2s;
+    }
+    .nav-btn .ni { font-size: 19px; }
+    .nav-btn .nl { font-size: 9px; font-weight: 800; letter-spacing: .3px; font-family: 'Plus Jakarta Sans', sans-serif; text-transform: uppercase; }
+    .nav-btn.active { color: var(--orange); }
+
+    /* ─── SHOPPING ─── */
+    .shop-hero {
+      background: linear-gradient(135deg, var(--green), #00582C);
+      border-radius: var(--r); padding: 20px; margin-bottom: 16px;
+      color: #fff; display: flex; align-items: center; gap: 14px;
+    }
+    .shop-icon { font-size: 42px; }
+    .shop-hero-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 900; }
+    .shop-hero-sub { font-size: 12px; opacity: .6; margin-top: 2px; }
+    .shop-cat-hdr {
+      font-size: 10px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--muted); margin: 14px 0 8px;
+    }
+    .shop-item {
+      background: var(--surface); border-radius: 12px;
+      padding: 11px 14px; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: var(--shadow-sm); cursor: pointer; transition: opacity .2s;
+      border: 1px solid var(--border);
+    }
+    .shop-item.done { opacity: .38; }
+    .shop-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+    .shop-ico { font-size: 17px; }
+    .shop-qty { font-size: 13px; font-weight: 800; color: var(--orange); }
+
+    /* ─── PLANNER ─── */
+    .week-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; margin-bottom: 16px; }
+    .wdc {
+      background: var(--surface); border-radius: 10px;
+      padding: 8px 3px; text-align: center; cursor: pointer;
+      transition: all .2s; box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    }
+    .wdc.today-col { border: 2px solid var(--green); }
+    .wdc.sel { background: var(--orange); border-color: var(--orange); }
+    .wdc-name { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+    .wdc.sel .wdc-name { color: rgba(255,255,255,.8); }
+    .wdc-emoji { font-size: 18px; margin: 3px 0; }
+    .wdc-dots { display: flex; justify-content: center; gap: 2px; }
+    .wdc-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .sum-card {
+      background: var(--surface); border-radius: 14px; padding: 14px 16px;
+      margin-bottom: 10px; cursor: pointer; border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm); transition: transform .15s;
+    }
+    .sum-card:active { transform: scale(.99); }
+    .sum-day { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 8px; }
+    .sum-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 0; }
+    .sum-type { font-size: 9px; font-weight: 800; text-transform: uppercase; width: 66px; color: var(--muted); flex-shrink: 0; }
+    .sum-emoji { font-size: 15px; }
+    .sum-name { font-weight: 600; font-size: 13px; }
+
+    /* ─── SETTINGS PANEL ─── */
+    .panel { position: fixed; inset: 0; z-index: 400; display: none; align-items: flex-end; }
+    .panel.open { display: flex; }
+    .panel-bg { position: absolute; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(5px); }
+    .panel-sheet {
+      position: relative; z-index: 1; background: var(--surface); width: 100%;
+      border-radius: 24px 24px 0 0; padding: 20px 20px 32px;
+      padding-bottom: calc(32px + var(--safe-bottom));
+      animation: slideUp .32s cubic-bezier(.34,1.2,.64,1);
+    }
+    .sheet-grip { width: 38px; height: 4px; background: var(--border); border-radius: 4px; margin: 0 auto 18px; }
+    .sheet-title { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 900; margin-bottom: 16px; }
+    .set-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .set-row:last-of-type { border-bottom: none; }
+    .set-lbl { font-size: 15px; font-weight: 600; }
+    .set-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .num-ctrl { display: flex; align-items: center; gap: 10px; }
+    .num-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .15s; }
+    .num-btn:active { background: var(--orange); color: #fff; border-color: var(--orange); transform: scale(.88); }
+    .num-val { font-size: 18px; font-weight: 800; min-width: 22px; text-align: center; }
+    .sw { position: relative; width: 46px; height: 24px; }
+    .sw input { opacity: 0; width: 0; height: 0; }
+    .sw-track { position: absolute; inset: 0; background: var(--border); border-radius: 24px; cursor: pointer; transition: .3s; }
+    .sw-track::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .3s; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    input:checked + .sw-track { background: var(--green); }
+    input:checked + .sw-track::before { transform: translateX(22px); }
+    .install-btn { width: 100%; padding: 13px; background: var(--green); color: #fff; border: none; border-radius: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; display: none; }
+
+    /* ─── RECIPE MODAL ─── */
+    .overlay { position: fixed; inset: 0; z-index: 500; display: none; align-items: flex-end; }
+    .overlay.open { display: flex; }
+    .ov-bg { position: absolute; inset: 0; background: rgba(0,0,0,.72); backdrop-filter: blur(7px); }
+    .rec-sheet {
+      position: relative; z-index: 1; background: var(--surface); width: 100%;
+      max-height: 93dvh; border-radius: 24px 24px 0 0;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      animation: slideUp .3s cubic-bezier(.34,1.2,.64,1);
+    }
+    .rec-sheet::-webkit-scrollbar { display: none; }
+    .rec-photo { height: 240px; position: relative; overflow: hidden; border-radius: 24px 24px 0 0; background: #222; flex-shrink: 0; }
+    .rec-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rec-photo-grad { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 50%); }
+    .rec-photo-emoji { position: absolute; bottom: 12px; left: 16px; font-size: 28px; z-index: 2; }
+    .rec-photo-cat { position: absolute; top: 14px; right: 14px; z-index: 2; }
+    .rec-body { padding: 20px 20px 40px; padding-bottom: calc(40px + var(--safe-bottom)); }
+    .rec-type { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 3px; }
+    .rec-name { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; margin-bottom: 14px; line-height: 1.2; }
+    .rec-nutr { background: var(--surface2); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-around; margin-bottom: 18px; }
+    .nutr-v { font-size: 18px; font-weight: 800; color: var(--orange); }
+    .nutr-l { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .rec-sec { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+    .rec-ings { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .ing-pill { background: var(--surface2); border-radius: 50px; padding: 4px 12px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); }
+    .rec-text { font-size: 14px; line-height: 1.82; color: var(--muted); margin-bottom: 20px; }
+    .close-btn { width: 100%; padding: 13px; border: none; border-radius: 14px; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="logo">
+      <span class="logo-the">The</span>
+      <div class="logo-main"><span class="logo-name">Laoyes</span> Meal Timetable<span class="logo-flag">🇳🇬</span></div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </div>
+
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="day-strip" id="dayStrip"></div>
+      <div class="page-pad" id="homeContent"></div>
+    </div>
+
+    <!-- PLANNER -->
+    <div class="page" id="page-planner">
+      <div class="page-pad">
+        <div class="day-hero">
+          <div class="day-hero-title">📅 Weekly Plan</div>
+          <div class="day-hero-sub">Full Nigerian menu — tap a day to view meals</div>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+        <div id="weekSummary"></div>
+      </div>
+    </div>
+
+    <!-- SHOPPING -->
+    <div class="page" id="page-shop">
+      <div class="page-pad" id="shopContent"></div>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home"    onclick="gotoView('home')"   >
+      <span class="ni">🏠</span><span class="nl">Today</span></button>
+    <button class="nav-btn"        id="nav-planner" onclick="gotoView('planner')">
+      <span class="ni">📅</span><span class="nl">Planner</span></button>
+    <button class="nav-btn"        id="nav-shop"    onclick="gotoView('shop')"   >
+      <span class="ni">🛒</span><span class="nl">Shopping</span></button>
+  </nav>
+</div>
+
+<!-- SETTINGS -->
+<div class="panel" id="settingsPanel">
+  <div class="panel-bg" onclick="closeSettings()"></div>
+  <div class="panel-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title">Settings</div>
+    <div class="set-row">
+      <div><div class="set-lbl">Family Size</div><div class="set-sub">People cooking for</div></div>
+      <div class="num-ctrl">
+        <button class="num-btn" onclick="adjustFamily(-1)">−</button>
+        <div class="num-val" id="famDisplay">3</div>
+        <button class="num-btn" onclick="adjustFamily(+1)">+</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div><div class="set-lbl">🥗 Healthy Mode</div><div class="set-sub">Reduce oil in all meals</div></div>
+      <label class="sw"><input type="checkbox" id="swHealthy" onchange="rerender()"><span class="sw-track"></span></label>
+    </div>
+    <div class="set-row">
+      <div><div class="set-lbl">🌿 Highlight Plants</div><div class="set-sub">Emphasise veg & fruit meals</div></div>
+      <label class="sw"><input type="checkbox" id="swVeg" onchange="rerender()"><span class="sw-track"></span></label>
+    </div>
+    <button class="install-btn" id="installBtn" onclick="installPWA()">📲 Add to Home Screen</button>
+  </div>
+</div>
+
+<!-- RECIPE MODAL -->
+<div class="overlay" id="recipeOverlay" onclick="closeRecipe(event)">
+  <div class="ov-bg"></div>
+  <div class="rec-sheet" id="recSheet"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  CALORIES (per gram unless noted)
+// ─────────────────────────────────────────────
+const CAL = {
+  egg:78, rice:1.3, chicken:2.0, oil:9, beans:1.2, beef:2.5,
+  yam:1.18, peanuts:5.67, milkMl:.61, sweetPotato:.86, spinach:.23,
+  turkey:1.65, egusi:5.5, stockfish:1.5, ogi:.40, akara:2.2,
+  moimoi:1.2, peppersoupBase:.9, okra:.33, watermelon:.30, mango:.60,
+  pawpaw:.43, pineapple:.50, cucumber:.16, carrot:.41, gardenEgg:.35,
+  ugwuLeaf:.23, bitterLeaf:.20, cornCob:1.08, ube:3.8, tigernut:4.6,
+  zobo:.15, coconut:3.54, peanutButter:5.88, banana:0.89, avocado:1.6,
+  groundnut:5.67, unripePlantain:1.22, plantain:1.2, sweetCorn:1.08,
+  cocoyam:1.12, soymilk:.33, ginger:.80, oats:3.8, lemon:.29,
+  periwinkle:1.13, taro:1.12, bread:80
+};
+
+// ─────────────────────────────────────────────
+//  MEAL PLAN  –  7 days × (smoothie + 3 meals)
+// ─────────────────────────────────────────────
+// Photo sources: Unsplash open-access (free to display)
+// Each day also has a "smoothie" shown as a featured banner card
+const PLAN = {
+  Monday: {
+    emoji:"🌅", sub:"Fresh start — light & nourishing",
+    smoothie:{
+      name:"Green Mango & Pineapple Smoothie",
+      emoji:"🥭",
+      photo:"https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=800&q=80",
+      fallback:"linear-gradient(135deg,#00A651,#F0A500)",
+      tags:["Vegan","Vitamin C","Energising"],
+      ingredients:{mango:200,pineapple:150,spinach:50,ginger:10,soymilk:200},
+      recipe:"Blend ripe mango chunks, fresh pineapple, a large handful of spinach, a small piece of fresh ginger, and soy milk (or coconut water) until completely smooth and vivid green. Pour over ice. Sweeten with a little honey if needed. This smoothie is packed with vitamins A and C, digestive enzymes from pineapple, and iron from the spinach — a fantastic start to Monday."
+    },
+    Breakfast:{
+      name:"Akara & Ogi (Bean Cakes & Pap)",
+      emoji:"🫘",
+      photo:"https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&q=80",
+      fallback:"linear-gradient(135deg,#F5A623,#C8401A)",
+      typeColor:"#C8401A", cat:"mixed", catLabel:"🇳🇬 Classic",
+      tags:["High Protein","Vegan","Street Food"],
+      ingredients:{akara:180,ogi:200,banana:1},
+      recipe:"Soak black-eyed beans for 2 hours and peel the skins. Blend into a thick smooth paste with onion, scotch bonnet and salt. Whip the batter vigorously with a wooden spoon to aerate it until light and fluffy — this is the secret to soft, puffed akara. Deep-fry spoonfuls in very hot groundnut oil until golden brown all over. For the ogi, dissolve fermented corn paste in cold water and pour slowly into boiling water, stirring constantly until silky and thick. Sweeten with honey or condensed milk. Serve with a ripe banana on the side."
+    },
+    Lunch:{
+      name:"Efo Riro & Pounded Yam",
+      emoji:"🥬",
+      photo:"https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80",
+      fallback:"linear-gradient(135deg,#1B5E20,#F5A623)",
+      typeColor:"#007A3D", cat:"veg", catLabel:"🥬 Vegetables",
+      tags:["Iron-Rich","Yoruba Classic","Greens"],
+      ingredients:{ugwuLeaf:200,spinach:100,chicken:120,oil:12,beef:80},
+      recipe:"Heat palm oil until hot and fry blended tomatoes and peppers for 15 minutes until the raw smell disappears and oil floats to the top. Add assorted cooked meat (chicken, beef, tripe), ground crayfish, and seasoning cubes with a little meat stock. Stir in washed and roughly chopped ugwu (fluted pumpkin) leaves and spinach together. Cook on medium heat for exactly 5 minutes — the greens should remain vibrant green and just wilted, never brown. For pounded yam, boil peeled yam until very tender, drain completely, and pound in a mortar with a pestle until completely smooth and elastic."
+    },
+    Dinner:{
+      name:"Jollof Rice & Garden Egg Stew",
+      emoji:"🍆",
+      photo:"https://images.unsplash.com/photo-1574484284002-952d92456975?w=800&q=80",
+      fallback:"linear-gradient(135deg,#C8401A,#8B1A4A)",
+      typeColor:"#C8401A", cat:"veg", catLabel:"🍆 Veg",
+      tags:["Nigerian Classic","Hearty","Veg-Friendly"],
+      ingredients:{rice:220,gardenEgg:200,oil:12,beef:100},
+      recipe:"Prepare Nigerian party jollof rice: fry down a rich tomato-pepper base (plum tomatoes, tatashe, scotch bonnet) in groundnut oil for 15 minutes. Add rice and chicken stock, cook covered on low heat until fluffy and slightly smoky at the base. For the garden egg (aubergine) stew, grill whole garden eggs until the skin blackens and flesh is very soft. Peel and mash roughly. Fry blended peppers in oil, add the mashed garden egg, ground crayfish, stockfish flakes, and seasoning. Cook until thick and richly flavoured. Serve generously over the jollof rice."
+    }
+  },
+
+  Tuesday: {
+    emoji:"☀️", sub:"Roots, fibre and tropical energy",
+    smoothie:{
+      name:"Watermelon & Zobo (Hibiscus) Cooler",
+      emoji:"🍉",
+      photo:"https://images.unsplash.com/photo-1546173159-315724a31696?w=800&q=80",
+      fallback:"linear-gradient(135deg,#C0392B,#E05C0A)",
+      tags:["Antioxidant","Hydrating","Refreshing"],
+      ingredients:{watermelon:400,zobo:300,ginger:15,pineapple:100},
+      recipe:"Brew strong zobo (hibiscus) by boiling dried zobo leaves with cloves, ginger, and cinnamon for 20 minutes. Strain and cool completely. Blend fresh watermelon until smooth. Combine the watermelon juice with the cooled zobo concentrate. Add pineapple juice for sweetness and a squeeze of fresh lime. Serve over ice in tall glasses. Zobo is a natural immune booster and the watermelon makes this deeply hydrating."
+    },
+    Breakfast:{
+      name:"Boiled Corn & Ube (African Pear)",
+      emoji:"🌽",
+      photo:"https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=800&q=80",
+      fallback:"linear-gradient(135deg,#F5A623,#2E7D32)",
+      typeColor:"#E8A20A", cat:"fruit", catLabel:"🍐 Seasonal",
+      tags:["Seasonal","High Fibre","Natural"],
+      ingredients:{cornCob:2,ube:150,coconut:80},
+      recipe:"Select fresh young maize cobs with plump milky kernels. Remove husks and silk threads. Cook in a large pot of cold salted water, bring to the boil, and cook 20–25 minutes until kernels are tender and fragrant. For ube (African black pear), place in a bowl and pour very hot boiling water over them. Cover and leave 5 minutes until the skin wrinkles and the flesh softens to a buttery, avocado-like consistency. Serve the hot boiled corn alongside the softened ube and pieces of fresh cracked coconut — a beloved Nigerian seasonal combination, especially in the rainy season."
+    },
+    Lunch:{
+      name:"Okra Soup & Garri Eba",
+      emoji:"🫑",
+      photo:"https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80",
+      fallback:"linear-gradient(135deg,#2E7D32,#008751)",
+      typeColor:"#007A3D", cat:"veg", catLabel:"🥦 Vegetables",
+      tags:["High Fibre","Draw Soup","Digestive"],
+      ingredients:{okra:250,beef:100,oil:10,stockfish:80,periwinkle:80},
+      recipe:"Wash fresh okra thoroughly and slice on a diagonal — this technique releases the natural mucilage that gives the soup its signature beautiful draw. Boil assorted beef, stockfish, and washed periwinkles with onion and seasoning until the meat is very tender and the stock is rich. Heat palm oil in a clean pot and fry blended tomatoes and peppers. Add the rich meat stock and bring to a rolling boil. Add the sliced okra and cook on high heat for only 3–4 minutes, stirring once or twice. Do not overcook — you will lose the precious draw. Stir in ground crayfish and season. Serve immediately with hot garri eba."
+    },
+    Dinner:{
+      name:"Unripe Plantain Porridge & Ugwu Greens",
+      emoji:"🌱",
+      photo:"https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&q=80",
+      fallback:"linear-gradient(135deg,#1B5E20,#F5A623)",
+      typeColor:"#1B5E20", cat:"veg", catLabel:"🌿 Plant-Based",
+      tags:["Diabetic-Friendly","High Fibre","Wholesome"],
+      ingredients:{unripePlantain:300,ugwuLeaf:100,oil:8,stockfish:60},
+      recipe:"Peel unripe green plantains (use a plastic bag to protect your hands from the sap). Cut into rounds. Place in a pot with water, diced onion, ground crayfish, seasoning cubes, and pieces of stockfish. Boil until the plantain is completely tender and starting to soften and thicken the broth. Add palm oil and blended peppers, stir well, and cook down for 10 minutes. Stir in a generous handful of washed ugwu (fluted pumpkin) leaves. Cook just 3 more minutes. The porridge should be thick, fragrant, and hearty. Unripe plantain has a very low glycaemic index — excellent for blood sugar management."
+    }
+  },
+
+  Wednesday: {
+    emoji:"🌿", sub:"Midweek — pure Nigerian soul food",
+    smoothie:{
+      name:"Pawpaw, Banana & Tigernut Smoothie",
+      emoji:"🍌",
+      photo:"https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800&q=80",
+      fallback:"linear-gradient(135deg,#E8960A,#007A3D)",
+      tags:["Probiotic","Creamy","Natural Energy"],
+      ingredients:{pawpaw:200,banana:2,tigernut:80,ginger:8,milkMl:150},
+      recipe:"Soak tigernuts (ofio/chufa) overnight in cold water, then drain and blend with fresh milk or water until smooth and creamy. Strain through a fine cloth — this is your tigernut milk. Now blend ripe pawpaw chunks and banana with the tigernut milk and a small piece of fresh ginger until completely smooth. The tigernut adds a sweet, nutty, slightly earthy depth. This smoothie is incredibly rich in resistant starch and prebiotic fibre — great for gut health."
+    },
+    Breakfast:{
+      name:"Moi Moi with Fresh Pawpaw & Tiger Nuts",
+      emoji:"🟡",
+      photo:"https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=800&q=80",
+      fallback:"linear-gradient(135deg,#F5A623,#2E7D32)",
+      typeColor:"#007A3D", cat:"mixed", catLabel:"🌺 Plant Power",
+      tags:["Steamed","High Protein","Wholesome"],
+      ingredients:{moimoi:200,pawpaw:200,tigernut:80},
+      recipe:"For moi moi, soak and peel black-eyed beans, blend smooth with red peppers, onion, scotch bonnet, crayfish and a little chicken stock. Season well. Fold in boiled eggs or sardines if desired. Pour into moi moi leaves or greased foil cups. Steam 45–50 minutes until firm and fragrant. Serve alongside a generous portion of chilled, sliced ripe pawpaw (papaya) — rich in papain enzyme, vitamins A and C — and a handful of raw tigernuts which are naturally sweet, chewy and loaded with resistant starch. A nutritionally complete and deeply satisfying Nigerian breakfast."
+    },
+    Lunch:{
+      name:"Afang Soup & Eba",
+      emoji:"🌿",
+      photo:"https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80",
+      fallback:"linear-gradient(135deg,#1B5E20,#8B1A4A)",
+      typeColor:"#1B5E20", cat:"veg", catLabel:"🌿 Leafy Veg",
+      tags:["Cross River","Nutrient-Dense","Traditional"],
+      ingredients:{spinach:150,ugwuLeaf:100,beef:120,oil:12,periwinkle:80},
+      recipe:"Afang soup combines afang leaf (wild okazi/spinach with a slightly tough texture) and waterleaf vegetables. Shred afang leaves finely with a sharp knife. Wash waterleaf and squeeze out excess water. Cook assorted meats and periwinkles with onion and seasoning until the meat is very tender. The stock should be deeply flavoured. Fry blended peppers in palm oil, add the meat, stock, and ground crayfish. Add waterleaf first and cook 5 minutes — it will release water. Then add the shredded afang leaf and cook another 5 minutes. The soup should be thick and packed with vegetables. Serve with fresh garri eba."
+    },
+    Dinner:{
+      name:"Baked Nigerian Tilapia & Jollof Spaghetti",
+      emoji:"🐟",
+      photo:"https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=800&q=80",
+      fallback:"linear-gradient(135deg,#0D47A1,#1B5E20)",
+      typeColor:"#0D47A1", cat:"fish", catLabel:"🐟 Fresh Fish",
+      tags:["High Protein","Nigerian Twist","Special"],
+      ingredients:{chicken:200,rice:180,oil:10,beef:0},
+      recipe:"Score whole tilapia deeply and marinate in a paste of garlic, ginger, curry powder, thyme, suya spice, lemon juice, tomato purée, and seasoning cubes for at least 30 minutes. Bake in a preheated oven at 200°C for 25–30 minutes, turning once, until the flesh flakes easily and the skin is golden and slightly charred. For jollof spaghetti, make a thick Nigerian tomato-pepper base in a wide pan and cook spaghetti directly in the sauce with stock, stirring occasionally, until al dente and richly coated in the tomato sauce. Serve the baked tilapia over the spaghetti with fresh cucumber slices on the side."
+    }
+  },
+
+  Thursday: {
+    emoji:"🔥", sub:"Bold flavours — loaded with vegetables",
+    smoothie:{
+      name:"Avocado, Pineapple & Coconut Smoothie",
+      emoji:"🥑",
+      photo:"https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=800&q=80",
+      fallback:"linear-gradient(135deg,#1B5E20,#E8960A)",
+      tags:["Healthy Fats","Creamy","Filling"],
+      ingredients:{avocado:150,pineapple:200,coconut:80,ginger:10,milkMl:150},
+      recipe:"Scoop ripe avocado flesh into a blender with fresh pineapple chunks, coconut cream or freshly grated coconut, a small piece of ginger, and cold coconut water or milk. Blend until luxuriously thick and creamy. Sweeten with a little honey if desired. The avocado provides heart-healthy monounsaturated fats and makes this smoothie incredibly filling and satisfying — great for a busy Thursday when you need sustained energy without a crash."
+    },
+    Breakfast:{
+      name:"Plantain & Egg with Fresh Fruit Platter",
+      emoji:"🍳",
+      photo:"https://images.unsplash.com/photo-1571748982800-fa51082c2224?w=800&q=80",
+      fallback:"linear-gradient(135deg,#F5A623,#C8401A)",
+      typeColor:"#C8401A", cat:"mixed", catLabel:"🌺 Nigerian",
+      tags:["Classic","Sweet & Savoury","Colourful"],
+      ingredients:{plantain:180,egg:2,oil:8,mango:150,watermelon:150},
+      recipe:"Peel a very ripe plantain (almost black skin gives the sweetest result) and slice thickly on the diagonal. Fry in hot groundnut oil until deeply golden and caramelised on both sides — the sugars in the ripe plantain create a beautiful crust. In the same pan, scramble eggs with diced onion, tomato, and green pepper into a spiced Nigerian-style scramble. Arrange on a plate with the plantain. Alongside, serve a small platter of sliced fresh mango and watermelon for a refreshing, vitamin-rich contrast to the rich, savoury eggs."
+    },
+    Lunch:{
+      name:"Edikang Ikong Soup & Pounded Yam",
+      emoji:"🍃",
+      photo:"https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80",
+      fallback:"linear-gradient(135deg,#1B5E20,#C8401A)",
+      typeColor:"#1B5E20", cat:"veg", catLabel:"🥬 Premium Veg",
+      tags:["Ibibio Classic","Iron-Rich","Prestigious"],
+      ingredients:{ugwuLeaf:200,spinach:150,beef:120,oil:14},
+      recipe:"Edikang Ikong is considered the king of Nigerian vegetable soups — a rich, oily, profoundly nourishing soup from Cross River State. Wash ugwu and waterleaf separately and thoroughly. Cook assorted meats (beef, goat, tripe) and periwinkles with stockfish until very tender and the stock is rich. Heat palm oil in a pot. Add the assorted meat and all of the rich stock — do not add any extra water as the waterleaf alone will release enough liquid. Add waterleaf first and cook 5 minutes. Then add shredded ugwu leaves, a generous amount of ground crayfish, and seasoning. Stir gently and cook 5 more minutes only. The soup should be thick, leafy, and richly oily."
+    },
+    Dinner:{
+      name:"Egusi Soup with Two Vegetables",
+      emoji:"🥬",
+      photo:"https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&q=80",
+      fallback:"linear-gradient(135deg,#2E7D32,#8B1A4A)",
+      typeColor:"#2E7D32", cat:"veg", catLabel:"🌿 Vegetables",
+      tags:["Rich","Traditional","Iron-Rich"],
+      ingredients:{egusi:150,ugwuLeaf:150,bitterLeaf:80,beef:120,oil:15},
+      recipe:"Heat palm oil in a heavy-bottomed pot. Fry ground egusi (melon seeds) in the hot oil, stirring constantly, until the seeds set into fragrant golden crumbly lumps — about 10 minutes. This frying step is crucial for depth of flavour. Add blended tomatoes and peppers, seasoning cubes, and your rich meat stock. Pour in cooked assorted meat and bring to a simmer for 15 minutes. Wash bitter leaf thoroughly and squeeze repeatedly until pleasantly mildly bitter. Stir in a combination of ugwu leaf and prepared bitter leaf for exceptional nutritional and flavour depth. Cook 5 more minutes only. Serve with pounded yam, eba, or semolina."
+    }
+  },
+
+  Friday: {
+    emoji:"🎉", sub:"TGIF — celebrate with Nigeria's finest",
+    smoothie:{
+      name:"Tropical Mango, Carrot & Turmeric Glow Smoothie",
+      emoji:"🥕",
+      photo:"https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800&q=80",
+      fallback:"linear-gradient(135deg,#E8960A,#C8401A)",
+      tags:["Anti-Inflammatory","Glow Drink","Vitamin A"],
+      ingredients:{mango:200,carrot:150,pineapple:100,ginger:12,milkMl:150},
+      recipe:"Blend fresh ripe mango with peeled and chopped carrots (high in beta-carotene), a ring of fresh pineapple, a small piece of fresh ginger, a pinch of turmeric, and cold milk or coconut water until completely smooth. The mango-carrot combination creates a beautiful deep orange colour loaded with vitamin A. Pass through a sieve for an extra smooth texture if preferred. Serve chilled — a gorgeous, glowing way to celebrate Friday morning."
+    },
+    Breakfast:{
+      name:"Ogi with Fried Plantain & Mango",
+      emoji:"🌽",
+      photo:"https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=800&q=80",
+      fallback:"linear-gradient(135deg,#F5A623,#C8401A)",
+      typeColor:"#E8A20A", cat:"fruit", catLabel:"🍊 Fruit & Grain",
+      tags:["Comforting","Sweet","Friday Treat"],
+      ingredients:{ogi:200,plantain:180,mango:200,oil:8},
+      recipe:"Prepare smooth, silky ogi from fermented cornmeal — dissolve in cold water first then pour into boiling water stirring vigorously until thick, pale, and glossy. Sweeten with condensed milk and add a little evaporated milk for richness. Fry thick slices of very ripe plantain in groundnut oil until deeply caramelised and golden on both sides — the riper the sweeter. Peel and slice a fresh, fragrant Julie or Alphonso mango. Serve the warm ogi in a deep bowl, the sweet plantain alongside, and the fresh mango slices arranged beautifully on the side. A joyful, nourishing Friday morning feast."
+    },
+    Lunch:{
+      name:"Ofada Rice & Ayamase (Designer Stew)",
+      emoji:"🌿",
+      photo:"https://images.unsplash.com/photo-1559847844-5315695dadae?w=800&q=80",
+      fallback:"linear-gradient(135deg,#2E7D32,#C8401A)",
+      typeColor:"#2E7D32", cat:"meat", catLabel:"🍖 Nigerian Premium",
+      tags:["Prestigious","Spicy","Special Occasion"],
+      ingredients:{rice:220,beef:150,oil:14},
+      recipe:"Rinse parboiled local ofada rice (Nigerian short-grain rice with its distinctive earthy aroma) until water runs clear. Cook until each grain is tender. For ayamase (designer stew), blend green tatashe peppers, green scotch bonnet, and onion. Carefully bleach palm oil in a pot over medium heat — the oil will change from deep orange to a lighter golden amber colour. Add the blended green peppers and fry for at least 20 minutes until all water has fully evaporated. Add assorted cooked meats, hard-boiled eggs, locust beans (iru), stockfish, and seasoning cubes. Cook a further 15 minutes. Traditionally served wrapped in fresh banana leaf."
+    },
+    Dinner:{
+      name:"Chicken Pepper Soup & Watermelon Salad",
+      emoji:"🍲",
+      photo:"https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80",
+      fallback:"linear-gradient(135deg,#C8401A,#8B1A4A)",
+      typeColor:"#C8401A", cat:"meat", catLabel:"🌶️ Spicy",
+      tags:["Fiery","Healing","Weekend Starter"],
+      ingredients:{chicken:200,peppersoupBase:400,watermelon:300,cucumber:150},
+      recipe:"Boil chicken pieces with finely chopped onion, garlic, fresh ginger, uziza seeds, ehuru (calabash nutmeg), uda (negro pepper), and cameroun pepper. Add stock as needed and simmer until the chicken is very tender and the broth is a deep, beautifully fragrant and fiery red. Season boldly — pepper soup should never be bland. Garnish with fresh utazi leaves or sliced green onion. Serve steaming hot in deep bowls. Alongside, prepare a cooling Nigerian fruit salad of cubed watermelon, thin-sliced cucumber, a squeeze of fresh lime juice and a pinch of ground pepper. The cool, sweet watermelon is the perfect contrast to the fiery soup."
+    }
+  },
+
+  Saturday: {
+    emoji:"🌞", sub:"Weekend — take your very sweet time",
+    smoothie:{
+      name:"Nigerian Fruit Salad Smoothie Bowl",
+      emoji:"🍓",
+      photo:"https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=800&q=80",
+      fallback:"linear-gradient(135deg,#C0392B,#E8960A)",
+      tags:["Vitamin Bomb","Vegan","Instagram-Worthy"],
+      ingredients:{mango:150,pawpaw:150,pineapple:100,banana:1,watermelon:200,tigernut:60},
+      recipe:"Blend frozen mango, banana, and pawpaw with a little coconut water until very thick — almost the consistency of soft-serve ice cream (use minimal liquid). Pour into a wide bowl. Top with cubed fresh pineapple, watermelon balls, sliced banana, a sprinkle of soaked tigernuts (naturally sweet and chewy), and a drizzle of honey. This is a Nigerian fruit salad in smoothie bowl form — a spectacular Saturday morning showstopper packed with tropical vitamins."
+    },
+    Breakfast:{
+      name:"Nigerian Fruit Salad & Tigernut Milk",
+      emoji:"🍍",
+      photo:"https://images.unsplash.com/photo-1605195804080-9e3cf48ee7c4?w=800&q=80",
+      fallback:"linear-gradient(135deg,#F5A623,#1B5E20)",
+      typeColor:"#E8A20A", cat:"fruit", catLabel:"🍍 All Fruit",
+      tags:["Vegan","Vitamin Bomb","Refreshing"],
+      ingredients:{mango:150,pawpaw:150,pineapple:150,watermelon:200,banana:1,tigernut:100},
+      recipe:"Use only the freshest, most fragrant seasonal fruits available. Cut ripe mango, sweet pawpaw, juicy pineapple, and watermelon into even bite-sized pieces. Slice banana and add last so it doesn't brown. Dress lightly with fresh lime juice, a tiny drizzle of honey, and fresh mint leaves. For tigernut milk, soak tigernuts overnight, blend with fresh water and a pinch of salt, then strain through a fine muslin cloth. Sweeten lightly with dates. Serve the vibrant fruit salad in a chilled bowl alongside a tall glass of cold, creamy, naturally sweet tigernut milk."
+    },
+    Lunch:{
+      name:"Nkwobi with Fresh Vegetable Salad",
+      emoji:"🫕",
+      photo:"https://images.unsplash.com/photo-1529042410759-befb1204b468?w=800&q=80",
+      fallback:"linear-gradient(135deg,#8B1A4A,#C8401A)",
+      typeColor:"#8B1A4A", cat:"meat", catLabel:"🍖 Igbo Classic",
+      tags:["Weekend Treat","Traditional","Special"],
+      ingredients:{beef:250,oil:12,peanuts:50,carrot:100,cucumber:100},
+      recipe:"Boil cow foot (or oxtail) with onion, seasoning cubes, and salt until completely tender — this takes 1.5–2 hours. Drain. Dissolve potash (kaun/akanwu) in water, filter, and stir into warmed palm oil until the oil thickens and changes texture entirely. Toss the tender cow foot in this thickened palm oil mixture with ground crayfish, shredded utazi leaves, sliced onion, and seasoning — taste and adjust. For the salad, toss shredded white cabbage, julienned carrots, sliced cucumber, and quartered tomatoes in a simple apple cider vinegar and groundnut oil dressing with a pinch of sugar and white pepper. Serve the nkwobi in a clay pot alongside the bright, crunchy fresh salad."
+    },
+    Dinner:{
+      name:"Peppered Goat Meat & Roasted Sweet Potato",
+      emoji:"🍠",
+      photo:"https://images.unsplash.com/photo-1606728035253-49e8a23146de?w=800&q=80",
+      fallback:"linear-gradient(135deg,#C8401A,#8B1A4A)",
+      typeColor:"#C8401A", cat:"meat", catLabel:"🍖 Nigerian",
+      tags:["Party Food","Bold","Satisfying"],
+      ingredients:{beef:250,sweetPotato:300,oil:12},
+      recipe:"Season bone-in goat meat generously with ginger, garlic, onion powder, curry, thyme, suya spice, and seasoning cubes. Marinate 30 minutes. Boil until tender, then grill in the oven at 220°C for 20 minutes until charred and smoky at the edges. Make the pepper sauce by blending and frying plum tomatoes, scotch bonnet, and tatashe in groundnut oil until thick, dark, and deeply fragrant. Toss the hot goat meat in the sauce — this is asun-style spicy peppered meat. Serve with sweet potato wedges tossed in Nigerian spices and roasted at 200°C until caramelised, tender, and slightly crispy at the edges."
+    }
+  },
+
+  Sunday: {
+    emoji:"🏡", sub:"Family Sunday — the very best of Nigeria",
+    smoothie:{
+      name:"Pineapple, Ginger & Lemon Detox Smoothie",
+      emoji:"🍋",
+      photo:"https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=800&q=80",
+      fallback:"linear-gradient(135deg,#E8960A,#007A3D)",
+      tags:["Detox","Digestive","Zingy"],
+      ingredients:{pineapple:300,ginger:20,lemon:2,banana:1,soymilk:150},
+      recipe:"Blend fresh pineapple chunks with a generous piece of peeled fresh ginger (bromelain + gingerol = powerful anti-inflammatory combination), the juice of two lemons, a banana for creaminess, and chilled water or soy milk. Blend until completely smooth. Do not strain — the fibre is beneficial. Serve immediately over ice. This is the perfect Sunday morning reset — gentle on digestion, immune-boosting, and energising for the big family lunch ahead."
+    },
+    Breakfast:{
+      name:"Plantain & Egg Scramble with Pineapple Juice",
+      emoji:"🍌",
+      photo:"https://images.unsplash.com/photo-1571748982800-fa51082c2224?w=800&q=80",
+      fallback:"linear-gradient(135deg,#F5A623,#2E7D32)",
+      typeColor:"#2E7D32", cat:"mixed", catLabel:"🌺 Nigerian",
+      tags:["Family Fav","Sweet & Savoury","Sunday Morning"],
+      ingredients:{plantain:200,egg:2,oil:8,pineapple:300},
+      recipe:"Peel a very ripe plantain and slice thickly on the diagonal. Fry in hot groundnut oil until deeply golden and caramelised on both sides. Set aside. In the same pan, add a little more oil and sauté finely diced onion, ripe tomato, and sliced green pepper for 2 minutes. Beat eggs with salt and a tiny pinch of scotch bonnet and pour over the vegetables. Scramble gently over medium heat, folding carefully as the egg cooks into a soft, fragrant, spiced scramble. Blend fresh pineapple until smooth, strain, and serve in a chilled glass — sweet, tart, and energising. A complete and deeply satisfying Sunday morning plate."
+    },
+    Lunch:{
+      name:"Ofe Onugbu — Bitter Leaf Soup",
+      emoji:"🍲",
+      photo:"https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80",
+      fallback:"linear-gradient(135deg,#1B5E20,#C8401A)",
+      typeColor:"#1B5E20", cat:"veg", catLabel:"🥬 Vegetables",
+      tags:["Igbo Classic","Sunday Best","Prestigious"],
+      ingredients:{bitterLeaf:200,beef:200,oil:15,egusi:80,stockfish:80},
+      recipe:"Wash fresh bitter leaf (onugbu) repeatedly and wring out the bitter water each time, squeezing firmly between your palms, until the leaf tastes mildly and pleasantly bitter — not harshly so. Cook assorted meats (beef, goat, tripe, stockfish) until very tender with onion and seasoning. The stock must be rich and full. Fry ground egusi in palm oil until crumbly and golden. Add blended peppers and all the rich meat stock. Thicken the soup with blended boiled cocoyam (ofe thickener). Add the prepared bitter leaf and the assorted meat. Cook 10–12 minutes on low heat. Serve with pounded yam for the quintessential Igbo Sunday experience."
+    },
+    Dinner:{
+      name:"Groundnut Soup & Pounded Yam",
+      emoji:"🥜",
+      photo:"https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=800&q=80",
+      fallback:"linear-gradient(135deg,#C8401A,#8B1A4A)",
+      typeColor:"#C8401A", cat:"mixed", catLabel:"🥜 Nigerian",
+      tags:["Traditional","Warming","End of Week"],
+      ingredients:{peanuts:200,chicken:150,yam:350,oil:10},
+      recipe:"Toast raw groundnuts in a dry pan until fragrant and lightly golden, stirring constantly to prevent burning. Allow to cool slightly, then blend with a little warm water into a smooth, rich peanut paste. In a pot, brown chicken pieces in groundnut oil with onions until golden. Add blended tomatoes and peppers and cook down for 10 minutes. Gradually stir in the groundnut paste and thin with hot chicken stock, stirring well to prevent lumps, until the soup is thick, velvety, and richly nutty. Season with curry powder, seasoning cubes, and salt. Simmer gently 20 minutes, stirring occasionally. For the pounded yam, boil yam until very soft, drain completely, and pound in a mortar until smooth, elastic, and lump-free."
+    }
+  }
+};
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+const DAYS = Object.keys(PLAN);
+let famSize    = 3;
+let healthy    = false;
+let vegFocus   = false;
+let curDay     = DAYS[(new Date().getDay()+6)%7];
+let curView    = 'home';
+let checked    = new Set();
+let deferredPWA = null;
+
+// ─────────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────────
+function kcal(ings, fs, h){
+  let t=0;
+  for(let k in ings){
+    let q=ings[k];
+    if(h && k==='oil') q*=.5;
+    t+=(CAL[k]||0)*q;
+  }
+  return Math.round(t*fs);
+}
+
+const UNITS={egg:'eggs',oil:'ml',milkMl:'ml',zobo:'ml',cornCob:'cobs',lemon:'whole',soymilk:'ml'};
+function fmtIng(k,q,fs){
+  const label=k.replace(/([A-Z])/g,' $1').toLowerCase().trim();
+  const u=UNITS[k]||'g';
+  return `${label}: <strong>${Math.round(q*fs)} ${u}</strong>`;
+}
+
+const CAT_CLASS={veg:'b-veg',fruit:'b-fruit',meat:'b-meat',fish:'b-fish',drink:'b-drink',mixed:'b-mixed'};
+function cc(c){ return CAT_CLASS[c]||'b-mixed'; }
+
+function fallbackStyle(fb){ return `background:${fb}`; }
+
+// ─────────────────────────────────────────────
+//  HOME VIEW
+// ─────────────────────────────────────────────
+function renderHome(){
+  buildDayStrip();
+  const plan=PLAN[curDay];
+  const MEALS=['Breakfast','Lunch','Dinner'];
+  let totalKcal=kcal(plan.smoothie.ingredients,famSize,healthy);
+  MEALS.forEach(m=>totalKcal+=kcal(plan[m].ingredients,famSize,healthy));
+
+  let html=`
+    <div class="day-hero">
+      <div class="day-hero-title">${plan.emoji} ${curDay}</div>
+      <div class="day-hero-sub">${plan.sub}</div>
+    </div>
+    <div class="cal-bar">
+      <div class="cal-item"><div class="cal-num">${totalKcal.toLocaleString()}</div><div class="cal-lbl">Total kcal</div></div>
+      <div class="cal-item"><div class="cal-num">4</div><div class="cal-lbl">Meals</div></div>
+      <div class="cal-item"><div class="cal-num">${famSize}</div><div class="cal-lbl">Servings</div></div>
+      <div class="cal-item"><div class="cal-num">🇳🇬</div><div class="cal-lbl">Cuisine</div></div>
+    </div>`;
+
+  // Smoothie banner
+  const sm=plan.smoothie;
+  const smKcal=kcal(sm.ingredients,famSize,healthy);
+  html+=`
+    <div class="smoothie-banner" onclick="openRecipe('${curDay}','smoothie')">
+      <img src="${sm.photo}" alt="${sm.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.cssText+='${fallbackStyle(sm.fallback)}'">
+      <div class="smoothie-overlay"></div>
+      <div class="smoothie-text">
+        <div class="smoothie-label">🥤 Today's Smoothie</div>
+        <div class="smoothie-name">${sm.name}</div>
+        <div class="smoothie-kcal">🔥 ${smKcal} kcal · ${sm.tags[0]}</div>
+      </div>
+      <button class="smoothie-btn">Recipe →</button>
+    </div>`;
+
+  // Meal cards
+  MEALS.forEach((mt,i)=>{
+    const m=plan[mt];
+    const c=kcal(m.ingredients,famSize,healthy);
+    const highlight=vegFocus&&(m.cat==='veg'||m.cat==='fruit')?'border-left:4px solid #007A3D;':'';
+    html+=`
+      <div class="meal-section-hdr">${mt==='Breakfast'?'🌤️':mt==='Lunch'?'☀️':'🌙'} ${mt}</div>
+      <div class="meal-card" style="${highlight}animation-delay:${i*.1}s" onclick="openRecipe('${curDay}','${mt}')">
+        <div class="card-photo">
+          <img src="${m.photo}" alt="${m.name}" loading="lazy"
+            onerror="this.style.display='none';this.parentElement.querySelector('.photo-fallback').style.display='flex'">
+          <div class="photo-fallback" style="${fallbackStyle(m.fallback)}">${m.emoji}</div>
+          <div class="photo-grad"></div>
+          <span class="badge badge-type" style="color:${m.typeColor}">${mt}</span>
+          <span class="badge badge-cat ${cc(m.cat)}">${m.catLabel}</span>
+          <div class="photo-title">${m.name}</div>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="kcal-chip">🔥 ${c.toLocaleString()} kcal</span>
+            <div class="tags">${m.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+          <button class="recipe-btn">View Recipe →</button>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('homeContent').innerHTML=html;
+}
+
+function buildDayStrip(){
+  const todayIdx=(new Date().getDay()+6)%7;
+  const strip=document.getElementById('dayStrip');
+  strip.innerHTML='';
+  DAYS.forEach((d,i)=>{
+    const btn=document.createElement('button');
+    btn.className='day-pill'+(d===curDay?' active':'')+(i===todayIdx?' today':'');
+    btn.innerHTML=`<span class="dp-emoji">${PLAN[d].emoji}</span><span class="dp-label">${d.substring(0,3)}</span>`;
+    btn.onclick=()=>{ curDay=d; renderHome(); scrollTop(); };
+    strip.appendChild(btn);
+  });
+  strip.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+function scrollTop(){ document.getElementById('scrollArea').scrollTo({top:0,behavior:'smooth'}); }
+
+// ─────────────────────────────────────────────
+//  PLANNER VIEW
+// ─────────────────────────────────────────────
+function renderPlanner(){
+  const todayIdx=(new Date().getDay()+6)%7;
+  const catColors={veg:'#007A3D',fruit:'#E8960A',meat:'#C0392B',fish:'#0D47A1',drink:'#800080',mixed:'#555'};
+
+  let gHTML='';
+  DAYS.forEach((d,i)=>{
+    const plan=PLAN[d];
+    const dots=['Breakfast','Lunch','Dinner'].map(m=>`<div class="wdc-dot" style="background:${catColors[plan[m].cat]||'#999'}"></div>`).join('');
+    gHTML+=`
+      <div class="wdc ${d===curDay?'sel':''} ${i===todayIdx?'today-col':''}" onclick="jumpDay('${d}')">
+        <div class="wdc-name">${d.substring(0,3)}</div>
+        <div class="wdc-emoji">${plan.emoji}</div>
+        <div class="wdc-dots">${dots}</div>
+      </div>`;
+  });
+  document.getElementById('weekGrid').innerHTML=gHTML;
+
+  let sHTML='';
+  DAYS.forEach(d=>{
+    const plan=PLAN[d];
+    const MEALS=['Breakfast','Lunch','Dinner'];
+    let tot=kcal(plan.smoothie.ingredients,famSize,healthy);
+    MEALS.forEach(m=>tot+=kcal(plan[m].ingredients,famSize,healthy));
+    const rows=MEALS.map(m=>`
+      <div class="sum-row">
+        <span class="sum-type">${m}</span>
+        <span class="sum-emoji">${plan[m].emoji}</span>
+        <span class="sum-name">${plan[m].name}</span>
+      </div>`).join('');
+    sHTML+=`
+      <div class="sum-card" onclick="jumpDay('${d}')">
+        <div class="sum-day">${plan.emoji} ${d} — ${tot.toLocaleString()} kcal · 🥤 ${plan.smoothie.name.split(' ').slice(0,3).join(' ')}…</div>
+        <div>${rows}</div>
+      </div>`;
+  });
+  document.getElementById('weekSummary').innerHTML=sHTML;
+}
+
+function jumpDay(d){ curDay=d; gotoView('home'); }
+
+// ─────────────────────────────────────────────
+//  SHOPPING VIEW
+// ─────────────────────────────────────────────
+const SHOP_CATS = {
+  "🌿 Vegetables & Leaves": ["ugwuLeaf","bitterLeaf","spinach","okra","gardenEgg","carrot","cucumber","sweetCorn"],
+  "🍊 Fresh Fruits":        ["banana","mango","pawpaw","pineapple","watermelon","ube","coconut","avocado","lemon"],
+  "🥤 Smoothie Ingredients":["tigernut","ginger","soymilk","zobo"],
+  "🌾 Grains & Staples":    ["rice","yam","plantain","unripePlantain","sweetPotato","ogi","oats","bread","cornCob"],
+  "🥩 Proteins":            ["chicken","beef","turkey","egg","akara","moimoi","stockfish","periwinkle","peanuts","peanutButter"],
+  "🧂 Pantry":              ["oil","egusi","peppersoupBase"]
+};
+
+function renderShopping(){
+  let total={};
+  DAYS.forEach(d=>{
+    const plan=PLAN[d];
+    ['smoothie','Breakfast','Lunch','Dinner'].forEach(mt=>{
+      const m=plan[mt];
+      if(!m?.ingredients) return;
+      Object.entries(m.ingredients).forEach(([k,v])=>total[k]=(total[k]||0)+v*famSize);
+    });
+  });
+
+  let html=`
+    <div class="shop-hero">
+      <div class="shop-icon">🛒</div>
+      <div>
+        <div class="shop-hero-title">Shopping List</div>
+        <div class="shop-hero-sub">Full week · Family of ${famSize} · Tap items to check off</div>
+      </div>
+    </div>`;
+
+  const used=new Set();
+  Object.entries(SHOP_CATS).forEach(([cat,keys])=>{
+    const items=keys.filter(k=>total[k]);
+    if(!items.length) return;
+    html+=`<div class="shop-cat-hdr">${cat}</div>`;
+    items.forEach(k=>{
+      used.add(k);
+      const label=k.replace(/([A-Z])/g,' $1').trim();
+      const u=UNITS[k]||'g';
+      const qty=Math.round(total[k]);
+      const done=checked.has(k)?'done':'';
+      const ico=checked.has(k)?'✅':'🔲';
+      html+=`<div class="shop-item ${done}" onclick="toggleItem('${k}')">
+        <div class="shop-left"><span class="shop-ico">${ico}</span><span>${label.charAt(0).toUpperCase()+label.slice(1)}</span></div>
+        <span class="shop-qty">${qty} ${u}</span></div>`;
+    });
+  });
+
+  // Other
+  const others=Object.keys(total).filter(k=>!used.has(k));
+  if(others.length){
+    html+=`<div class="shop-cat-hdr">📦 Other</div>`;
+    others.forEach(k=>{
+      const label=k.replace(/([A-Z])/g,' $1').trim();
+      const qty=Math.round(total[k]);
+      const done=checked.has(k)?'done':'';
+      const ico=checked.has(k)?'✅':'🔲';
+      html+=`<div class="shop-item ${done}" onclick="toggleItem('${k}')">
+        <div class="shop-left"><span class="shop-ico">${ico}</span><span>${label.charAt(0).toUpperCase()+label.slice(1)}</span></div>
+        <span class="shop-qty">${qty} g</span></div>`;
+    });
+  }
+  document.getElementById('shopContent').innerHTML=html;
+}
+
+function toggleItem(k){
+  checked.has(k)?checked.delete(k):checked.add(k);
+  renderShopping();
+}
+
+// ─────────────────────────────────────────────
+//  RECIPE MODAL
+// ─────────────────────────────────────────────
+function openRecipe(day, mt){
+  const plan=PLAN[day];
+  const m = mt==='smoothie' ? plan.smoothie : plan[mt];
+  const fs=famSize; const h=healthy;
+  const c=kcal(m.ingredients,fs,h);
+  const isSmoothie = mt==='smoothie';
+
+  let ing='';
+  Object.entries(m.ingredients).forEach(([k,q])=>{
+    if(h && k==='oil') q*=.5;
+    ing+=`<div class="ing-pill">${fmtIng(k,q,fs)}</div>`;
+  });
+
+  const catBadge = isSmoothie
+    ? `<span class="badge badge-cat b-drink">🥤 Smoothie</span>`
+    : `<span class="badge badge-cat ${cc(m.cat)}">${m.catLabel}</span>`;
+
+  const accentColor = isSmoothie ? '#007A3D' : m.typeColor;
+
+  document.getElementById('recSheet').innerHTML=`
+    <div class="rec-photo">
+      <img src="${m.photo}" alt="${m.name}" onerror="this.style.display='none';this.parentElement.style.cssText+='${fallbackStyle(m.fallback)}'">
+      <div class="rec-photo-grad"></div>
+      <div class="rec-photo-emoji">${m.emoji}</div>
+      <div class="rec-photo-cat">${catBadge}</div>
+    </div>
+    <div class="rec-body">
+      <div class="rec-type" style="color:${accentColor}">${isSmoothie?'Smoothie · '+day : mt+' · '+day}</div>
+      <div class="rec-name">${m.name}</div>
+      <div class="rec-nutr">
+        <div class="cal-item"><div class="nutr-v">${c.toLocaleString()}</div><div class="nutr-l">kcal total</div></div>
+        <div class="cal-item"><div class="nutr-v">${fs}</div><div class="nutr-l">servings</div></div>
+        <div class="cal-item"><div class="nutr-v">${Math.round(c/fs)}</div><div class="nutr-l">per person</div></div>
+      </div>
+      <div class="rec-sec">Ingredients for ${fs} ${fs>1?'people':'person'}</div>
+      <div class="rec-ings">${ing}</div>
+      <div class="rec-sec">Method</div>
+      <div class="rec-text">${m.recipe}</div>
+      <button class="close-btn" style="background:${accentColor}" onclick="closeRecipe()">Done ✓</button>
+    </div>`;
+
+  document.getElementById('recipeOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeRecipe(e){
+  if(!e || e.target===document.getElementById('recipeOverlay') || e.type==='click'){
+    document.getElementById('recipeOverlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+
+// ─────────────────────────────────────────────
+//  VIEW SWITCHER
+// ─────────────────────────────────────────────
+function gotoView(v){
+  curView=v;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  scrollTop();
+  if(v==='home')    renderHome();
+  if(v==='planner') renderPlanner();
+  if(v==='shop')    renderShopping();
+}
+
+// ─────────────────────────────────────────────
+//  SETTINGS
+// ─────────────────────────────────────────────
+function openSettings(){
+  document.getElementById('famDisplay').textContent=famSize;
+  document.getElementById('swHealthy').checked=healthy;
+  document.getElementById('swVeg').checked=vegFocus;
+  if(deferredPWA) document.getElementById('installBtn').style.display='block';
+  document.getElementById('settingsPanel').classList.add('open');
+}
+function closeSettings(){ document.getElementById('settingsPanel').classList.remove('open'); }
+function adjustFamily(d){ famSize=Math.max(1,Math.min(20,famSize+d)); document.getElementById('famDisplay').textContent=famSize; rerender(); }
+function rerender(){
+  healthy=document.getElementById('swHealthy').checked;
+  vegFocus=document.getElementById('swVeg').checked;
+  if(curView==='home')    renderHome();
+  if(curView==='planner') renderPlanner();
+  if(curView==='shop')    renderShopping();
+}
+
+// ─────────────────────────────────────────────
+//  PWA
+// ─────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPWA=e;
+  document.getElementById('installBtn').style.display='block';
+});
+function installPWA(){
+  if(deferredPWA){ deferredPWA.prompt(); deferredPWA.userChoice.then(()=>deferredPWA=null); }
+  else alert('To install: tap Share → Add to Home Screen (iOS) or browser Menu → Install App');
+}
+if('serviceWorker' in navigator){
+  const sw=`const C='laoyes-v2';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.add(self.location.pathname))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});
+}
+
+// ─────────────────────────────────────────────
+//  BOOT
+// ─────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
